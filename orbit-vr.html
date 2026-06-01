@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit VR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --radius-md: 0.75rem; --radius-lg: 1rem; --radius-full: 9999px;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --color-bg: #070b14;
+      --color-surface: rgba(14, 20, 33, 0.82);
+      --color-surface-2: rgba(24, 32, 50, 0.78);
+      --color-border: rgba(164, 192, 255, 0.18);
+      --color-text: #edf3ff;
+      --color-text-muted: #9fb1d8;
+      --color-primary: #7ad3ff;
+      --color-primary-2: #89f7c8;
+      --shadow-lg: 0 24px 64px rgba(0,0,0,.38);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: radial-gradient(circle at top, #14213d 0%, #070b14 45%, #03060c 100%); color: var(--color-text); font-family: var(--font-body); }
+    body { overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .skip-link { position:absolute; left:-9999px; }
+    .skip-link:focus { left:1rem; top:1rem; z-index:20; background:#fff; color:#000; padding:.5rem .75rem; }
+    .ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    .panel, .topbar { pointer-events: auto; background: var(--color-surface); border: 1px solid var(--color-border); backdrop-filter: blur(12px); box-shadow: var(--shadow-lg); }
+    .topbar { position: absolute; top: var(--space-4); left: 50%; transform: translateX(-50%); width: min(1120px, calc(100vw - 2rem)); display:flex; align-items:center; justify-content:space-between; gap:1rem; padding: .9rem 1rem; border-radius: var(--radius-full); }
+    .brand { display:flex; align-items:center; gap:.85rem; min-width:0; }
+    .logo { width: 2.4rem; height: 2.4rem; border-radius: 999px; display:grid; place-items:center; background: linear-gradient(135deg, rgba(122,211,255,.18), rgba(137,247,200,.18)); border:1px solid rgba(255,255,255,.12); }
+    .logo svg { width: 1.5rem; height: 1.5rem; }
+    .brand h1 { margin:0; font: 700 var(--text-lg)/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+    .brand p { margin:.2rem 0 0; color: var(--color-text-muted); font-size: var(--text-xs); }
+    .controls { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:flex-end; }
+    button, .pill { min-height:44px; border:none; border-radius: var(--radius-full); padding: .7rem 1rem; font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-text); background: var(--color-surface-2); border:1px solid rgba(255,255,255,.08); pointer-events:auto; cursor:pointer; }
+    button:hover { background: rgba(42,58,91,.92); }
+    button.primary { background: linear-gradient(135deg, rgba(122,211,255,.22), rgba(137,247,200,.18)); }
+    .sidebar { position:absolute; top: 6.7rem; left: var(--space-4); width: min(360px, calc(100vw - 2rem)); padding: 1rem; border-radius: var(--radius-lg); }
+    .sidebar h2 { margin:0 0 .4rem; font: 700 var(--text-xl)/1.05 var(--font-display); letter-spacing:.05em; text-transform:uppercase; }
+    .sidebar p { margin:.45rem 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 34ch; }
+    .legend { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.55rem; margin-top:.9rem; }
+    .legend .pill { display:flex; align-items:center; gap:.55rem; padding:.65rem .8rem; min-height:auto; }
+    .dot { width:.8rem; height:.8rem; border-radius:50%; flex:0 0 auto; box-shadow:0 0 14px currentColor; }
+    .planet-card { position:absolute; right: var(--space-4); bottom: var(--space-4); width:min(360px, calc(100vw - 2rem)); padding: 1rem; border-radius: var(--radius-lg); }
+    .planet-card h3 { margin:0 0 .45rem; font: 700 var(--text-lg)/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
+    .stats { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; margin-top:.8rem; }
+    .stat { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: .8rem; padding:.8rem; }
+    .label { color: var(--color-text-muted); font-size: var(--text-xs); margin-bottom:.25rem; }
+    .value { font-size: var(--text-sm); font-weight:600; }
+    .hint { position:absolute; left:50%; bottom: var(--space-4); transform:translateX(-50%); padding:.75rem 1rem; border-radius: var(--radius-full); color:var(--color-text-muted); font-size: var(--text-xs); background: rgba(5,9,18,.62); border:1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+    .hidden { display:none !important; }
+    @media (max-width: 900px) {
+      .topbar { border-radius: 1.1rem; align-items:flex-start; flex-direction:column; }
+      .controls { justify-content:flex-start; }
+      .sidebar { top: 10.5rem; }
+      .legend { grid-template-columns: 1fr; }
+      .planet-card { width:min(100vw - 2rem, 420px); }
+      .hint { width: calc(100vw - 2rem); text-align:center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#app">본문으로 건너뛰기</a>
+  <main id="app" aria-label="행성 궤도 운동 VR 시뮬레이션">
+    <div class="ui" aria-hidden="false">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-label="Orbit VR 로고">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="32" cy="32" r="7" fill="currentColor" stroke="none"></circle>
+              <ellipse cx="32" cy="32" rx="22" ry="10"></ellipse>
+              <ellipse cx="32" cy="32" rx="10" ry="22" transform="rotate(28 32 32)"></ellipse>
+            </svg>
+          </div>
+          <div>
+            <h1>Orbit VR</h1>
+            <p>Meta Quest 2에서 열 수 있는 WebXR 태양계 시뮬레이션</p>
+          </div>
+        </div>
+        <div class="controls" role="group" aria-label="시뮬레이션 제어">
+          <button id="toggleOrbits">궤도 숨기기</button>
+          <button id="toggleScale">발표용 축척</button>
+          <button id="toggleSpeed">시간 x12</button>
+          <button id="resetView">시점 초기화</button>
+          <button id="enterVr" class="primary">VR 시작</button>
+        </div>
+      </header>
+
+      <section class="panel sidebar" aria-labelledby="intro-title">
+        <h2 id="intro-title">태양계 궤도</h2>
+        <p>행성의 공전 궤도와 속도 차이를 3D로 관찰하고, VR에서는 컨트롤러로 행성을 가리켜 정보를 확인할 수 있게 만들었어.</p>
+        <p>발표용 축척은 거리와 행성 크기를 줄여 한 공간에서 보기 쉽게 정리한 모드고, 시간 배속은 공전 차이를 한눈에 보여주기 위한 기능이야.</p>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <aside class="panel planet-card" aria-live="polite">
+        <h3 id="planetName">Earth</h3>
+        <p id="planetDesc">지구를 기준으로 행성 정보를 살펴볼 수 있어.</p>
+        <div class="stats">
+          <div class="stat"><div class="label">공전 주기</div><div class="value" id="orbitDays">365일</div></div>
+          <div class="stat"><div class="label">태양 거리</div><div class="value" id="distanceAU">1.00 AU</div></div>
+          <div class="stat"><div class="label">상대 속도</div><div class="value" id="speedRatio">1.00x</div></div>
+          <div class="stat"><div class="label">특징</div><div class="value" id="planetFact">생명체가 확인된 행성</div></div>
+        </div>
+      </aside>
+
+      <div class="hint" id="hint">마우스로 회전, 휠로 확대. Quest 2에서는 브라우저로 접속한 뒤 VR 시작 버튼을 눌러.</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.161.0';
+    import { OrbitControls } from 'https://esm.sh/three@0.161.0/examples/jsm/controls/OrbitControls.js';
+    import { VRButton } from 'https://esm.sh/three@0.161.0/examples/jsm/webxr/VRButton.js';
+    import { XRControllerModelFactory } from 'https://esm.sh/three@0.161.0/examples/jsm/webxr/XRControllerModelFactory.js';
+
+    const canvas = document.createElement('canvas');
+    document.body.appendChild(canvas);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.xr.enabled = true;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04070d, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 22, 54);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 4, 0);
+
+    const ambient = new THREE.HemisphereLight(0xbfd7ff, 0x0b1020, 1.2);
+    scene.add(ambient);
+
+    const sunLight = new THREE.PointLight(0xffe9a6, 3.2, 0, 2);
+    sunLight.position.set(0, 0, 0);
+    scene.add(sunLight);
+
+    const stars = new THREE.Group();
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 2200;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i += 3) {
+      const r = 500 + Math.random() * 900;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos((Math.random() * 2) - 1);
+      starPositions[i] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i + 1] = r * Math.cos(phi);
+      starPositions[i + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xd9e9ff, size: 1.4, sizeAttenuation: true });
+    stars.add(new THREE.Points(starGeo, starMat));
+    scene.add(stars);
+
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(4.5, 48, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd166 })
+    );
+    scene.add(sun);
+
+    const sunGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(6.8, 48, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.14 })
+    );
+    scene.add(sunGlow);
+
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+
+    const planetData = [
+      { name:'Mercury', color:'#a9b0bd', radius:0.6, distance:8, period:88, speed:4.15, fact:'태양을 가장 빠르게 돈다.', desc:'작고 빠른 내행성.', au:'0.39 AU' },
+      { name:'Venus', color:'#d6b98a', radius:0.95, distance:12, period:225, speed:1.62, fact:'두꺼운 대기를 가진다.', desc:'지구 크기와 비슷한 고온 행성.', au:'0.72 AU' },
+      { name:'Earth', color:'#4ea5ff', radius:1.05, distance:16, period:365, speed:1.00, fact:'생명체가 확인된 행성.', desc:'기준 행성으로 비교하기 좋다.', au:'1.00 AU' },
+      { name:'Mars', color:'#d4704f', radius:0.78, distance:21, period:687, speed:0.53, fact:'표면에 거대한 협곡이 있다.', desc:'붉은 색의 암석 행성.', au:'1.52 AU' },
+      { name:'Jupiter', color:'#d9b07c', radius:2.8, distance:30, period:4333, speed:0.08, fact:'태양계에서 가장 크다.', desc:'가스 행성의 대표.', au:'5.20 AU' },
+      { name:'Saturn', color:'#d7c38b', radius:2.3, distance:40, period:10759, speed:0.03, fact:'뚜렷한 고리를 가진다.', desc:'넓은 고리 구조로 유명하다.', au:'9.58 AU' },
+      { name:'Uranus', color:'#8be0ef', radius:1.65, distance:50, period:30687, speed:0.01, fact:'자전축이 크게 기울어져 있다.', desc:'옆으로 누운 듯 회전한다.', au:'19.2 AU' },
+      { name:'Neptune', color:'#5e88ff', radius:1.6, distance:60, period:60190, speed:0.006, fact:'매우 강한 바람이 관측된다.', desc:'태양계 바깥쪽의 푸른 행성.', au:'30.05 AU' },
+    ];
+
+    const planetObjects = [];
+    const pickable = [];
+    const legend = document.getElementById('legend');
+
+    function makeOrbit(radius) {
+      const points = [];
+      const segments = 180;
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        points.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(points);
+      const line = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: 0x49608a, transparent: true, opacity: 0.55 }));
+      return line;
+    }
+
+    function makeLabel(data) {
+      const item = document.createElement('div');
+      item.className = 'pill';
+      item.innerHTML = `<span class="dot" style="color:${data.color}; background:${data.color}"></span><span>${data.name}</span>`;
+      legend.appendChild(item);
+    }
+
+    planetData.forEach((data, idx) => {
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      const orbit = makeOrbit(data.distance);
+      orbitGroup.add(orbit);
+
+      const geometry = new THREE.SphereGeometry(data.radius, 32, 32);
+      const material = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.95, metalness: 0.05 });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(data.distance, 0, 0);
+      mesh.userData.index = idx;
+      mesh.userData.info = data;
+      pivot.add(mesh);
+
+      if (data.name === 'Saturn') {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(data.radius * 1.5, data.radius * 2.4, 64),
+          new THREE.MeshBasicMaterial({ color: 0xd8c8a2, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+        );
+        ring.rotation.x = Math.PI / 2.4;
+        mesh.add(ring);
+      }
+
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(data.radius * 1.5, 24, 24),
+        new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.06 })
+      );
+      mesh.add(halo);
+
+      planetObjects.push({ ...data, pivot, mesh, orbit, baseDistance: data.distance, baseRadius: data.radius });
+      pickable.push(mesh);
+      makeLabel(data);
+    });
+
+    const grid = new THREE.GridHelper(180, 36, 0x29405b, 0x142236);
+    grid.position.y = -6;
+    scene.add(grid);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let selectedIndex = 2;
+    let orbitVisible = true;
+    let presentationScale = true;
+    let timeScale = 12;
+    let vrSessionStarted = false;
+
+    const nameEl = document.getElementById('planetName');
+    const descEl = document.getElementById('planetDesc');
+    const orbitDaysEl = document.getElementById('orbitDays');
+    const distanceEl = document.getElementById('distanceAU');
+    const speedEl = document.getElementById('speedRatio');
+    const factEl = document.getElementById('planetFact');
+    const hintEl = document.getElementById('hint');
+
+    function updateInfo(index) {
+      const data = planetData[index];
+      selectedIndex = index;
+      nameEl.textContent = data.name;
+      descEl.textContent = data.desc;
+      orbitDaysEl.textContent = `${data.period.toLocaleString('ko-KR')}일`;
+      distanceEl.textContent = data.au;
+      speedEl.textContent = `${data.speed.toFixed(data.speed < 0.1 ? 2 : 2)}x`;
+      factEl.textContent = data.fact;
+
+      planetObjects.forEach((p, i) => {
+        p.mesh.material.emissive = new THREE.Color(i === index ? '#234d8b' : '#000000');
+        p.mesh.material.emissiveIntensity = i === index ? 0.75 : 0;
+      });
+    }
+    updateInfo(selectedIndex);
+
+    function applyScale() {
+      planetObjects.forEach((planet, index) => {
+        if (presentationScale) {
+          planet.mesh.position.x = planet.baseDistance;
+          planet.mesh.scale.setScalar(1);
+        } else {
+          const compactDistance = 8 + index * 6.2;
+          const enlargedRadius = Math.max(planet.baseRadius * 1.4, 0.85);
+          planet.mesh.position.x = compactDistance;
+          planet.mesh.scale.setScalar(enlargedRadius / planet.baseRadius);
+        }
+      });
+    }
+    applyScale();
+
+    document.getElementById('toggleOrbits').addEventListener('click', (e) => {
+      orbitVisible = !orbitVisible;
+      orbitGroup.visible = orbitVisible;
+      e.currentTarget.textContent = orbitVisible ? '궤도 숨기기' : '궤도 보이기';
+    });
+
+    document.getElementById('toggleScale').addEventListener('click', (e) => {
+      presentationScale = !presentationScale;
+      applyScale();
+      e.currentTarget.textContent = presentationScale ? '발표용 축척' : '압축 축척';
+    });
+
+    document.getElementById('toggleSpeed').addEventListener('click', (e) => {
+      timeScale = timeScale === 12 ? 40 : timeScale === 40 ? 1 : 12;
+      e.currentTarget.textContent = `시간 x${timeScale}`;
+    });
+
+    document.getElementById('resetView').addEventListener('click', () => {
+      camera.position.set(0, 22, 54);
+      controls.target.set(0, 4, 0);
+      controls.update();
+    });
+
+    const vrButtonEl = VRButton.createButton(renderer);
+    vrButtonEl.style.display = 'none';
+    document.body.appendChild(vrButtonEl);
+    document.getElementById('enterVr').addEventListener('click', () => vrButtonEl.click());
+
+    renderer.xr.addEventListener('sessionstart', () => {
+      vrSessionStarted = true;
+      hintEl.textContent = 'VR에서는 컨트롤러를 행성 쪽으로 향하게 한 뒤 트리거를 눌러 선택해.';
+    });
+    renderer.xr.addEventListener('sessionend', () => {
+      vrSessionStarted = false;
+      hintEl.textContent = '마우스로 회전, 휠로 확대. Quest 2에서는 브라우저로 접속한 뒤 VR 시작 버튼을 눌러.';
+    });
+
+    const controllerModelFactory = new XRControllerModelFactory();
+    const tempMatrix = new THREE.Matrix4();
+
+    for (let i = 0; i < 2; i++) {
+      const controller = renderer.xr.getController(i);
+      controller.addEventListener('selectstart', () => pickWithController(controller));
+      scene.add(controller);
+
+      const grip = renderer.xr.getControllerGrip(i);
+      grip.add(controllerModelFactory.createControllerModel(grip));
+      scene.add(grip);
+
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-1)]);
+      const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xaad8ff }));
+      line.name = 'line';
+      line.scale.z = 18;
+      controller.add(line);
+    }
+
+    function pickWithController(controller) {
+      tempMatrix.identity().extractRotation(controller.matrixWorld);
+      raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+      const hits = raycaster.intersectObjects(pickable);
+      if (hits.length) updateInfo(hits[0].object.userData.index);
+    }
+
+    window.addEventListener('pointerdown', (event) => {
+      if (vrSessionStarted) return;
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(pickable);
+      if (hits.length) updateInfo(hits[0].object.userData.index);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const elapsed = clock.getElapsedTime();
+      controls.update();
+      sunGlow.scale.setScalar(1 + Math.sin(elapsed * 1.7) * 0.02);
+      stars.rotation.y += 0.00015;
+
+      planetObjects.forEach((planet) => {
+        const angle = elapsed * 0.22 * timeScale * (365 / planet.period);
+        const radius = planet.mesh.position.x;
+        planet.mesh.position.set(Math.cos(angle) * radius, Math.sin(angle * 0.45) * 0.15, Math.sin(angle) * radius);
+        planet.mesh.rotation.y += 0.01 + (365 / planet.period) * 0.002;
+      });
+
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
